@@ -120,7 +120,7 @@ Co-signer: `ZUNE_COSIGNER_DATA`, `ZUNE_COSIGNER_PORT`, `ZUNE_COSIGNER_HOST`, and
 - Zero mode moves runes in and out with two keys, not with a Zcash light client on Solana.
 - A mined round's share must be counted within 600 rounds. ZUNE does this for everyone; if ZUNE is gone, anyone can.
 - NEAR Intents sees both ends of a swap, so a private launch is not hidden from it.
-- Zcash's own code accepts every transaction ZUNE makes, but none has been sent through a running Zcash node yet. Try Zcash's test network first.
+- On 23 December 2026 the bridge tests (launch, payout, return, refund, cheating attempts, date renewal) and the lost-key rescue passed on a real Zcash node, Zebra 8.0.1, running a private chain with the NU8 rules. Zcash's public test network comes next. To repeat it: run Zebra on Regtest with every upgrade at block 1, mine to the address `minerAddress()` gives in `test/lib/node-chain.mjs`, then `ZUNE_TEST_NODE=http://127.0.0.1:18345 node --test test/engine.test.mjs test/node.test.mjs`.
 - The Zcash node needs its address index on. Public Solana endpoints are too slow for holder payouts.
 - One payout is on its way per coin at a time, roughly one per Zcash block.
 - A shared maker fee passes through ZUNE's fee wallet before it is paid out.
