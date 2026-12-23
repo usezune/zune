@@ -111,3 +111,8 @@ main.coin { display: grid; gap: 12px; padding: 14px 14px 24px 0; grid-template-c
 .mc { display: inline-flex; align-items: baseline; gap: .35em; white-space: nowrap; } .mc i { font-style: normal; font-weight: 500; color: var(--dim); } .mc b, .mc-only { color: #22d67b; font-weight: 700; font-variant-numeric: tabular-nums; } .mc.lead { font-size: 1.75rem; line-height: 1.1; letter-spacing: -.02em; }
 .mc.mc b { display: inline; font-size: inherit; line-height: inherit; letter-spacing: inherit; } .card-sum span.mc { font-size: 1.25rem; line-height: 1.3; } .mover-sum .mc { font-size: 17px; line-height: 1.35; } .slab .mc { font-size: 26px; line-height: 1.2; letter-spacing: -.02em; } .lead-stat .mc.lead { font-size: 26px; letter-spacing: -.02em; font-weight: 500; } @media (max-width: 620px) { .slab .mc { font-size: 17px; } }
 .read .mc { font-size: 24px; letter-spacing: -.02em; }
+
+/* TradingView chart */
+.plot { position: relative; } .plot .tv { height: 410px; } .plot .empty { position: absolute; inset: 0; min-height: 0; display: grid; place-content: center; } .plot table, .plot td, .plot tr { border: 0; padding: 0; background: none; animation: none; }
+.credit { display: flex; justify-content: space-between; align-items: center; min-height: 26px; font-size: 12px; color: var(--dim); } .credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; } .credit button { font: inherit; color: var(--text); background: #ffffff10; border: 0; border-radius: 7px; padding: 4px 10px; cursor: pointer; } .credit button:hover { background: #ffffff1f; }
+@media (max-width: 620px) { .plot, .plot .tv { height: 300px; min-height: 300px; } }

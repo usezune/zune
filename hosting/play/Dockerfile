@@ -16,7 +16,7 @@ COPY public public
 COPY scripts scripts
 COPY test/lib test/lib
 COPY program/target/sbpf-solana-solana/release/*.so program/target/sbpf-solana-solana/release/
-ENV SURFPOOL=/usr/local/bin/surfpool NODE_ENV=production NODE_OPTIONS="--max-old-space-size=96 --max-semi-space-size=1"
+ENV SURFPOOL=/usr/local/bin/surfpool NODE_ENV=production NODE_OPTIONS="--max-old-space-size=160 --max-semi-space-size=1" ZUNE_ON_DISK=1
 USER node
 EXPOSE 4747
 ENTRYPOINT ["tini", "--"]

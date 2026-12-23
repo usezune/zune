@@ -72,7 +72,7 @@ Amounts are whole numbers in the smallest unit (ZEC 8 decimals, coins 6). Every 
 The site also uses `GET /api/balances?user=` and `GET /api/made?user=`. `POST /api/play` hands out play money and only works when `ZUNE_PLAY` is set, which also switches real swaps off.
 
 ## Play money on the internet
-`render.yaml` runs the play-money version on Render's Starter plan: 512 MB, of which it used 340 to 460 MB in tests, so watch it. Render builds it from this repository; run `npm run build:web` before committing, because `public/` is served as it is. Only the website is reachable; the private Solana, pretend Zcash, co-signer and faucet stay inside. Everything resets when it restarts. It has no real keys or money. `hosting/play/fly.toml` does the same on Fly.io.
+`render.yaml` runs the play-money version on Render's Starter plan: 512 MB. The server and co-signer share one program there (`ZUNE_TOGETHER=0` splits them) and the private Solana keeps its state on disk (`ZUNE_ON_DISK=1`), which holds it near 300 MB in tests. Real-money setups never share. Render builds it from this repository; run `npm run build:web` before committing, because `public/` is served as it is. Only the website is reachable; the private Solana, pretend Zcash, co-signer and faucet stay inside. Everything resets when it restarts. It has no real keys or money. `hosting/play/fly.toml` does the same on Fly.io.
 
 ## Going live
 Every script says what it will do and needs `--yes` to do it. Rehearse on Solana devnet and Zcash testnet first.
