@@ -20,4 +20,4 @@ ENV SURFPOOL=/usr/local/bin/surfpool NODE_ENV=production NODE_OPTIONS="--max-old
 USER node
 EXPOSE 4747
 ENTRYPOINT ["tini", "--"]
-CMD ["node", "--disable-warning=ExperimentalWarning", "scripts/hosted-play.mjs"]
+CMD ["node", "--max-old-space-size=48", "scripts/front-door.mjs"]

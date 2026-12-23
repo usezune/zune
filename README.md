@@ -72,10 +72,13 @@ Amounts are whole numbers in the smallest unit (ZEC 8 decimals, coins 6). Every 
 The site also uses `GET /api/balances?user=` and `GET /api/made?user=`. `POST /api/play` hands out play money and only works when `ZUNE_PLAY` is set, which also switches real swaps off.
 
 ## Play money on the internet
-`render.yaml` runs the play-money version on Render's Starter plan: 512 MB. The server and co-signer share one program there (`ZUNE_TOGETHER=0` splits them) and the private Solana keeps its state on disk (`ZUNE_ON_DISK=1`), which holds it near 300 MB in tests. Real-money setups never share. Render builds it from this repository; run `npm run build:web` before committing, because `public/` is served as it is. Only the website is reachable; the private Solana, pretend Zcash, co-signer and faucet stay inside. Everything resets when it restarts. It has no real keys or money. `hosting/play/fly.toml` does the same on Fly.io.
+`render.yaml` runs the play-money version on Render's Starter plan: 512 MB. The server and co-signer share one program there (`ZUNE_TOGETHER=0` splits them) and the private Solana keeps its state on disk (`ZUNE_ON_DISK=1`), which holds it near 300 MB in tests. Real-money setups never share.
+
+`scripts/front-door.mjs` stands in front of it. It keeps recent copies of pages, coins and charts, and restarts ZUNE by itself if it stops, hangs for three minutes or passes 430 MB (`ZUNE_MEMORY_LIMIT`). Visitors see the saved copies meanwhile; trades are refused with a short message until it is back. It cannot help if the host itself goes down.
+ Render builds it from this repository; run `npm run build:web` before committing, because `public/` is served as it is. Only the website is reachable; the private Solana, pretend Zcash, co-signer and faucet stay inside. Everything resets when it restarts. It has no real keys or money. `hosting/play/fly.toml` does the same on Fly.io.
 
 ## Going live
-Every script says what it will do and needs `--yes` to do it. Rehearse on Solana devnet and Zcash testnet first.
+Every script says what it will do and needs `--yes` to do it. Rehearse on Solana devnet and Zcash testnet first. Both programs are installed on devnet: bridge `7Dup1yi7pJV4pDzEoU9KZYX3GG2GUvi8Gm2BJHarbopE`, mine `2mFAK4t5zGf61t2JAoqJwWVyhZ2josNHwdjTJo1p4JF9`.
 1. **Two machines.** ZUNE runs one, someone independent runs the other. Each has its own Solana connection and Zcash node with the address index on. Use the files in `hosting/`. Write a long password to `/etc/zune/keypass` on each.
 2. **Keys.** Run `node server.mjs keys > server-keys.json` on the first and `node cosigner.mjs keys > co-keys.json` on the second. On an offline computer run `node scripts/backup-key.mjs offline.json`. Only the public parts are shared.
 3. **Public facts.** `node scripts/deploy.mjs shared server-keys.json co-keys.json <backup public key> shared.json`, then copy `shared.json` to both machines.
