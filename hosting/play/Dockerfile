@@ -16,7 +16,7 @@ COPY public public
 COPY scripts scripts
 COPY test/lib test/lib
 COPY program/target/sbpf-solana-solana/release/*.so program/target/sbpf-solana-solana/release/
-ENV SURFPOOL=/usr/local/bin/surfpool NODE_ENV=production NODE_OPTIONS="--max-old-space-size=160 --max-semi-space-size=1" ZUNE_ON_DISK=1 MALLOC_ARENA_MAX=2
+ENV SURFPOOL=/usr/local/bin/surfpool NODE_ENV=production NODE_OPTIONS="--max-old-space-size=160 --max-semi-space-size=1" ZUNE_ON_DISK=1 ZUNE_SLOT_MS=400 ZUNE_STATE=/tmp/zune-state MALLOC_ARENA_MAX=2 MALLOC_MMAP_THRESHOLD_=65536 MALLOC_TRIM_THRESHOLD_=131072
 USER node
 EXPOSE 4747
 ENTRYPOINT ["tini", "--"]

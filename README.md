@@ -72,10 +72,17 @@ Amounts are whole numbers in the smallest unit (ZEC 8 decimals, coins 6). Every 
 The site also uses `GET /api/balances?user=` and `GET /api/made?user=`. `POST /api/play` hands out play money and only works when `ZUNE_PLAY` is set, which also switches real swaps off.
 
 ## Play money on the internet
-`render.yaml` runs the play-money version on Render's Starter plan: 512 MB. The server and co-signer share one program there (`ZUNE_TOGETHER=0` splits them) and the private Solana keeps its state on disk (`ZUNE_ON_DISK=1`), which holds it near 300 MB in tests. Real-money setups never share.
+`render.yaml` runs the play-money version on Render's Starter plan: 512 MB. The server and co-signer share one program there (`ZUNE_TOGETHER=0` splits them) and the private Solana keeps its state on disk (`ZUNE_ON_DISK=1`), which keeps its memory down. Real-money setups never share.
 
-`scripts/front-door.mjs` stands in front of it. It keeps recent copies of pages, coins and charts, and restarts ZUNE by itself if it stops, hangs for three minutes or passes 430 MB (`ZUNE_MEMORY_LIMIT`). Visitors see the saved copies meanwhile; trades are refused with a short message until it is back. It cannot help if the host itself goes down.
- Render builds it from this repository; run `npm run build:web` before committing, because `public/` is served as it is. Only the website is reachable; the private Solana, pretend Zcash, co-signer and faucet stay inside. Everything resets when it restarts. It has no real keys or money. `hosting/play/fly.toml` does the same on Fly.io.
+`scripts/front-door.mjs` stands in front of it. It keeps recent copies of pages, coins and charts, and restarts ZUNE by itself if it stops, hangs for three minutes, stays above 380 MB (`ZUNE_MEMORY_LIMIT`, at most every ten minutes) or suddenly jumps past 470 MB. The world is saved as it goes, so ZUNE comes back in seconds with the same coins, trades and wallets. If it cannot start from its saved world twice, it starts a new one. Visitors see the saved copies meanwhile; trades are refused with a short message until it is back. It cannot help if the host itself goes down.
+ Render builds it from this repository; run `npm run build:web` before committing, because `public/` is served as it is. Only the website is reachable; the private Solana, pretend Zcash, co-signer and faucet stay inside. The play world starts over only when the whole container is replaced: on a deploy, or if the host stops it. It has no real keys or money. `hosting/play/fly.toml` does the same on Fly.io.
+
+## Rehearse on Solana's test network
+`node scripts/rehearse.mjs --yes` runs launches, trades, bridging, mining, graduation, fee payments and Zero mode on Solana devnet, against the programs installed there. Zcash is still pretend and runs on this computer. `ZUNE_REHEARSE=meteora,graduate,mined,zero` picks some of the flows. Keys, logs and results stay in `~/.zune-devnet`.
+
+- It uses a test ZEC of its own. pump.fun and Raydium accept only listed currencies on devnet, so they are switched off (`ZUNE_WITHOUT=pump,raydium`), and there is no SOL-to-ZEC swap. Those are covered by the tests against a private copy of real Solana.
+- Zero mode only takes the real ZEC address, which is built into the bridge. `--bridge test --yes` installs the same program on devnet with that one address swapped; `--bridge real --yes` puts the real build back. Check with `scripts/deploy.mjs verify`.
+- `ZUNE_REHEARSAL=devnet` is what allows a pretend Zcash beside a real network. It refuses to start anywhere but devnet.
 
 ## Going live
 Every script says what it will do and needs `--yes` to do it. Rehearse on Solana devnet and Zcash testnet first. Both programs are installed on devnet: bridge `7Dup1yi7pJV4pDzEoU9KZYX3GG2GUvi8Gm2BJHarbopE`, mine `2mFAK4t5zGf61t2JAoqJwWVyhZ2josNHwdjTJo1p4JF9`.
