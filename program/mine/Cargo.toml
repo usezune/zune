@@ -1,0 +1,11 @@
+[package]
+name = "zune-mine"
+version = "0.1.0"
+edition = "2021"
+[lib]
+crate-type = ["cdylib"]
+[dependencies]
+pinocchio = { version = "=0.12.0", features = ["cpi"] }
+pinocchio-token = "=0.9.0"
+pinocchio-system = "=0.7.1"
+solana-define-syscall = "=5.4.0"

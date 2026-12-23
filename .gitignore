@@ -1,0 +1,9 @@
+node_modules
+.data
+.env
+program/target/*
+!program/target/sbpf-solana-solana/
+program/target/sbpf-solana-solana/*
+!program/target/sbpf-solana-solana/release/
+program/target/sbpf-solana-solana/release/*
+!program/target/sbpf-solana-solana/release/*.so

@@ -1,0 +1,5 @@
+// Builds the website from web/ into public/. Add --watch to rebuild on every change.
+import * as esbuild from 'esbuild'; import { copyFileSync } from 'node:fs'; import { fileURLToPath } from 'node:url';
+const root = fileURLToPath(new URL('..', import.meta.url)), o = { absWorkingDir: root, bundle: true, format: 'esm', target: 'es2022', minify: true, legalComments: 'none', jsx: 'automatic', jsxImportSource: 'preact', logLevel: 'info', entryPoints: { app: 'web/main.jsx', miner: 'web/miner.js', style: 'web/style.css' }, outdir: 'public', external: ['/font.woff2'], loader: { '.svg': 'dataurl', '.webp': 'dataurl', '.png': 'dataurl' } };
+copyFileSync(root + 'node_modules/@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2', root + 'public/font.woff2'); copyFileSync(root + 'web/index.html', root + 'public/index.html'); copyFileSync(root + 'web/icon.svg', root + 'public/icon.svg');
+if (process.argv.includes('--watch')) await (await esbuild.context(o)).watch(); else await esbuild.build(o);

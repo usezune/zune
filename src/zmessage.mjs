@@ -1,0 +1,12 @@
+// Text that Zcash wallets sign. Small and free of Solana code, so the website uses the very same words the program checks.
+import { secp256k1 } from '@noble/curves/secp256k1.js'; import * as z from './zcash.mjs'; const fail = (m) => { throw Object.assign(new Error(m), { say: true }); };
+export const ACTIONS = { buy: 1, sell: 2, out: 3, cash: 4 }, OUT_FEE = 100_000n;
+const places = (n, d) => { const s = String(n).padStart(d + 1, '0'); return d ? s.slice(0, -d) + '.' + s.slice(-d) : s; };
+/** The exact words a Zcash wallet signs. The program writes the same words itself, so what is shown is what happens. to: hex. */
+export function words({ id, action, amount, min = 0n, to = '', nonce, until }) { const a = { buy: () => `Buy with ${places(amount, 8)} ZEC\nGet at least ${places(min, 6)} runes`, sell: () => `Sell ${places(amount, 6)} runes\nGet at least ${places(min, 8)} ZEC`, out: () => `Send ${places(amount, 6)} runes to Zcash address ${to}`, cash: () => `Send ${places(amount, 8)} ZEC to Solana wallet ${to}` }[action]; if (!a) fail('No such order.'); return `ZUNE order\n${a()}${action === 'out' || action === 'cash' ? `\nFee ${places(OUT_FEE, 8)} ZEC` : ''}\nCoin ${z.hex(z.unbase58(String(id)))}\nOrder ${nonce}\nUntil ${until}`; }
+const signedHash = (text) => { const m = z.utf8(text), n = m.length; return z.sha256(z.sha256(z.cat(z.utf8('\x16Zcash Signed Message:\n'), n < 0xfd ? Uint8Array.of(n) : Uint8Array.of(0xfd, n & 255, n >> 8), m))); };
+/** Reads a wallet's base64 signature: who signed, and the parts the program needs. */
+export function signer(text, signature) { let b; try { b = Uint8Array.from(atob(String(signature).trim()), (c) => c.charCodeAt(0)); } catch { fail('That is not a Zcash wallet signature.'); } if (b.length !== 65 || b[0] < 27 || b[0] > 34) fail('That is not a Zcash wallet signature.'); const recid = (b[0] - 27) & 3; let pub; try { pub = secp256k1.Signature.fromBytes(b.subarray(1), 'compact').addRecoveryBit(recid).recoverPublicKey(signedHash(text)).toBytes(true); } catch { fail('That signature is not valid.'); } return { recid, sig: b.subarray(1), pub, owner: 'z' + z.hex(z.sha256(pub)), address: z.keyAddress(pub) }; }
+/** For tests and for ZUNE's own Zcash wallets. */
+export function sign(text, secret) { const s = secp256k1.sign(signedHash(text), secret, { prehash: false, format: 'recovered' }); return btoa(String.fromCharCode(31 + s[0], ...s.subarray(1))); }
+export const connectText = (address, at) => `Connect to ZUNE\nAddress ${address}\nTime ${at}`;

@@ -1,0 +1,11 @@
+*
+!package.json
+!package-lock.json
+!vendor
+!server.mjs
+!cosigner.mjs
+!src
+!public
+!scripts
+!test/lib
+!program/target/sbpf-solana-solana/release/*.so

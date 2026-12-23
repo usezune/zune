@@ -1,0 +1,14 @@
+// Runs the kinds of Zcash scripts ZUNE uses, the way a node would. For the simulated chain and the tests; a real node has the last word.
+import * as z from './zcash.mjs';
+const yes = (b) => b.some((x, i) => x && !(i === b.length - 1 && x === 0x80)), num = (b) => (b.length ? Number(b.reduceRight((n, x) => n * 256n + BigInt(x), 0n)) : 0);
+function run(script, stack, { tx, index, coins }) { const path = [], pop = () => { if (!stack.length) throw new Error('empty stack'); return stack.pop(); }, flag = (b) => stack.push(b ? Uint8Array.of(1) : new Uint8Array());
+  for (let i = 0; i < script.length;) { const op = script[i++], on = path.every(Boolean); let n = op <= 75 ? op : op === 0x4c ? script[i++] : op === 0x4d ? (i += 2, script[i - 2] | (script[i - 1] << 8)) : -1;
+    if (n >= 0) { if (i + n > script.length) throw new Error('cut off push'); if (on) stack.push(script.slice(i, i + n)); i += n; continue; } if (op === 0x63) { path.push(on ? yes(pop()) : false); continue; } if (op === 0x67) { if (!path.length) throw new Error('stray else'); path.push(!path.pop()); continue; } if (op === 0x68) { if (!path.length) throw new Error('stray endif'); path.pop(); continue; } if (!on) continue;
+    if (op >= 0x51 && op <= 0x60) stack.push(Uint8Array.of(op - 0x50)); else if (op === 0x75) pop(); else if (op === 0x76) stack.push(stack.at(-1) ?? pop()); else if (op === 0xa9) stack.push(z.hash160(pop())); else if (op === 0x87) flag(z.hex(pop()) === z.hex(pop())); else if (op === 0x88) { if (z.hex(pop()) !== z.hex(pop())) throw new Error('not equal'); }
+    else if (op === 0xac) { const pub = pop(), sig = pop(); flag(z.checkInput(tx, index, coins, sig, pub)); }
+    else if (op === 0xae) { const pubs = Array.from({ length: num(pop()) }, pop).reverse(), sigs = Array.from({ length: num(pop()) }, pop).reverse(); if (pop().length) throw new Error('dummy not empty'); let k = 0; for (const p of pubs) if (k < sigs.length && z.checkInput(tx, index, coins, sigs[k], p)) k++; flag(k === sigs.length); }
+    else if (op === 0xb1) { const want = num(stack.at(-1) ?? pop()), lock = tx.lock ?? 0; if (want < 5e8 !== lock < 5e8 || want > lock || (tx.vin[index].seq ?? 0xffffffff) === 0xffffffff) throw new Error('too early'); } else throw new Error('unknown opcode ' + op.toString(16)); }
+  if (path.length) throw new Error('open if'); }
+/** Throws unless input `index` may spend the coin it points to. */
+export function verifyInput(tx, index, coins) { const parts = [], sig = tx.vin[index].script, ctx = { tx, index, coins };
+  run(sig, parts, ctx); const redeem = parts.at(-1), stack = parts.slice(), out = coins[index].script; run(out, stack, ctx); if (!stack.length || !yes(stack.pop())) throw new Error('script says no'); if (out[0] === 0xa9 && out.length === 23) { const s = parts.slice(0, -1); run(redeem, s, ctx); if (s.length !== 1 || !yes(s[0])) throw new Error('redeem script says no'); } }

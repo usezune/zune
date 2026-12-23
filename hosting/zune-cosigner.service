@@ -1,0 +1,23 @@
+# The co-signer, on ANOTHER machine that someone else runs: /etc/systemd/system/zune-cosigner.service
+[Unit]
+After=network-online.target
+Wants=network-online.target
+[Service]
+User=zune
+WorkingDirectory=/opt/zune
+EnvironmentFile=/etc/zune/cosigner.env
+LoadCredential=keypass:/etc/zune/keypass
+Environment=ZUNE_KEY_PASS_FILE=%d/keypass
+ExecStart=/usr/bin/node --disable-warning=ExperimentalWarning cosigner.mjs
+Restart=always
+RestartSec=5
+StateDirectory=zune-cosigner
+StateDirectoryMode=0700
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+[Install]
+WantedBy=multi-user.target

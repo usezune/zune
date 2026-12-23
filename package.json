@@ -1,0 +1,40 @@
+{
+  "name": "zune",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.mjs",
+    "cosigner": "node --disable-warning=ExperimentalWarning cosigner.mjs",
+    "dev": "npm run build:web && node --disable-warning=ExperimentalWarning scripts/dev.mjs",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.mjs",
+    "build:program": "sh program/build.sh",
+    "build:web": "node scripts/web.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/inter-tight": "^5.3.1",
+    "@meteora-ag/cp-amm-sdk": "^1.6.0",
+    "@meteora-ag/dynamic-bonding-curve-sdk": "^2.0.1",
+    "@noble/curves": "^2.5.2",
+    "@noble/hashes": "^2.5.1",
+    "@pump-fun/pump-sdk": "^4.3.2",
+    "@scure/bip39": "^2.5.0",
+    "lucide": "^1.95.0",
+    "preact": "^11.3.0",
+    "uqr": "^0.1.3"
+  },
+  "devDependencies": {
+    "@fontsource-variable/funnel-display": "^5.3.1",
+    "@fontsource-variable/funnel-sans": "^5.3.1",
+    "@fontsource-variable/onest": "^5.3.2",
+    "esbuild": "^0.28.2"
+  },
+  "overrides": {
+    "bigint-buffer": "file:./vendor/bigint-buffer",
+    "toml": "^5.0.1",
+    "jayson": "^5.1.0",
+    "stream-json": "^3.9.1",
+    "uuid": ">=11.1.1"
+  }
+}

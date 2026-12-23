@@ -1,0 +1,5 @@
+// ZUNE passes on signed transactions only if they still do exactly what it built.
+import w3 from '@solana/web3.js'; import * as z from './zcash.mjs'; const { VersionedTransaction, ComputeBudgetProgram } = w3;
+export const LIGHTHOUSE = 'L2TExMFKdjpN9kozasaurPirfHy9P8sbXoAN1qA3S95', MAY_ADD = [ComputeBudgetProgram.programId.toBase58(), LIGHTHOUSE];
+/** What a transaction does. Wallets may add a priority fee or Lighthouse's safety checks, or a newer blockhash; anything else makes it a different transaction. */
+export function whatItDoes(raw) { const m = VersionedTransaction.deserialize(raw).message, t = m.addressTableLookups ?? [], keys = [...m.staticAccountKeys.map(String), ...t.flatMap((l) => [...l.writableIndexes].map((i) => l.accountKey + ':' + i)), ...t.flatMap((l) => [...l.readonlyIndexes].map((i) => l.accountKey + ':' + i))], does = m.compiledInstructions.map((i) => [keys[i.programIdIndex], [...i.accountKeyIndexes].map((k) => keys[k]), Buffer.from(i.data).toString('base64')]).filter(([p]) => !MAY_ADD.includes(p)); return z.hex(z.sha256(new TextEncoder().encode(JSON.stringify([keys[0], does])))); }

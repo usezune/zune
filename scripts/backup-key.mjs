@@ -1,0 +1,3 @@
+// Makes the third vault key. Run it on a computer that is offline, with ZUNE_KEY_PASS_FILE set, and store the file and password apart from everything else.
+import { existsSync, writeFileSync } from 'node:fs'; import { lockKeys, password } from '../src/setup.mjs'; import * as z from '../src/zcash.mjs';
+const f = process.argv[2], p = password(); if (!f || !p) { console.log('Usage: ZUNE_KEY_PASS_FILE=<file> node scripts/backup-key.mjs <new key file>'); process.exit(1); } if (existsSync(f)) throw new Error(f + ' already exists'); const k = z.newKey(); writeFileSync(f, JSON.stringify(lockKeys({ offline: z.hex(k) }, p)), { mode: 0o600 }); console.log('Public backup key (safe to share):', z.hex(z.publicKey(k)));

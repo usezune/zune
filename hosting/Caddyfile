@@ -1,0 +1,9 @@
+# HTTPS for ZUNE. The co-signer's machine uses the second block on its own.
+usezune.xyz, www.usezune.xyz, app.usezune.xyz {
+	reverse_proxy 127.0.0.1:4747
+}
+signer.example.com {
+	@zune remote_ip 203.0.113.10
+	reverse_proxy @zune 127.0.0.1:4748
+	respond 403
+}

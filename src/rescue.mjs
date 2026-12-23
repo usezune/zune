@@ -1,0 +1,8 @@
+// The emergency way out: any two of the three vault keys, after the vault's backup date. Works from the chain alone, even if ZUNE's database is gone.
+import * as z from './zcash.mjs'; import * as v from './vault.mjs';
+const LIFE = 380 * 86400;
+/** Finds a vault's backup date again. ZUNE sets it to 380 days after it built the transaction, so it is near the block's time. */
+export function findDate(output, blockTime, script, { before = 6 * 3600, after = 3 * 3600 } = {}) { const want = z.hex(output); for (let d = 0; d <= Math.max(before, after); d++) for (const at of d ? [blockTime + LIFE - d, blockTime + LIFE + d] : [blockTime + LIFE]) if (at >= blockTime + LIFE - before && at <= blockTime + LIFE + after && z.hex(v.p2shOut(script(at))) === want) return at; return null; }
+/** Moves everything two of the old keys can reach into a new vault with new keys. locks: [{ txid, vout, value, at, owner? }] all of one coin; signers: [[name, secret], [name, secret]]. */
+export function rescue({ mint, pubs, locks, gas, signers, newPubs, newAt, gasSecret, branch, expiry }) { const order = ['ours', 'co', 'offline'], s = [...signers].sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0])); if (s.length !== 2 || s[0][0] === s[1][0]) throw new Error('a rescue needs two different keys'); for (const [n, secret] of s) if (!pubs[n] || z.hex(z.publicKey(secret)) !== z.hex(pubs[n])) throw new Error('the ' + n + ' key does not belong to this vault');
+  return v.buildRescue({ locks: locks.map((l) => ({ ...l, script: l.owner ? v.depositScript(mint, l.owner, pubs, l.at) : v.vaultScript(mint, pubs, l.at) })), gas, vault: v.vaultScript(mint, newPubs, newAt), branch, expiry, at: Math.max(...locks.map((l) => l.at)), signers: s.map(([, x]) => x), gasSecret }); }

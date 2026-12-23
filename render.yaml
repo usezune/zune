@@ -1,0 +1,23 @@
+# The play-money ZUNE on Render's Starter plan (512 MB). No real keys or money.
+services:
+  - type: web
+    name: usezune
+    runtime: docker
+    plan: starter
+    region: frankfurt
+    dockerfilePath: ./hosting/play/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeployTrigger: "off"
+    domains:
+      - usezune.xyz
+      - app.usezune.xyz
+    envVars:
+      - key: PORT
+        value: "4747"
+      - key: ZUNE_HOME_URL
+        value: https://usezune.xyz
+      - key: ZUNE_PUBLIC_URL
+        value: https://app.usezune.xyz
+      - key: ZUNE_IP_HEADER
+        value: cf-connecting-ip

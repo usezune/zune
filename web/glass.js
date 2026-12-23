@@ -1,0 +1,47 @@
+// The smoked glass. One WebGL pass draws the beam of light behind the page and bends it through every box, field and button, so their edges refract and catch light.
+// Pages stay plain HTML: the lists below say what kind of glass each part is made of.
+const PART = [
+  [0, 30, '.panel:not(.panel .panel, .desk .panel), .head, .desk, .figures, .ways, .movers a, .rail, .card, .docs-nav, .doc, .doc-next a, .trust ul, .wallets li, main.page > .empty:not(.tall), .slab'],
+  [1, 13, '.field > label, .link-field label, .search, .route input, .panel > .amount, .more > .amount'],
+  [2, 13, '.main:not(:disabled, .sell)'], [4, 13, '.main.sell:not(:disabled)'],
+  [3, 13, '.knob, .pill[aria-pressed=true], .rail a[aria-current], .button:not(.main), .ghost, .pair > button:not(.main, .plain)']], EDGE = { slab: 46, receipt: 42, rail: 18 }, MAX = 44;
+const FS = `#version 300 es
+precision highp float; uniform vec2 R,M; uniform float D,T; uniform int N; uniform vec4 B[${MAX}],K[${MAX}]; out vec4 o;
+float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*f*(f*(f*6.-15.)+10.); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y); }
+float box(vec2 p,vec2 b,float r){ vec2 q=abs(p)-b+r; return length(max(q,0.))+min(max(q.x,q.y),0.)-r; }
+// f: how frosted the glass in front is. Frost widens the beam instead of blurring pixels, so it costs nothing.
+vec3 scene(vec2 p,float f){ vec2 u=(p-R*vec2(.66,.5))/R.y; float t=T*.06; vec2 d=normalize(vec2(.53,-.85)), q=vec2(dot(u,d),dot(u,vec2(-d.y,d.x))); vec3 c=vec3(.021,.02,.022)+vec3(.02,.018,.02)*n(u*2.+t);
+  float s=n(vec2(q.x*1.6-t*2.,q.y*5.)), wd=mix(.012,.085,f), x=q.y+.03*sin(q.x*1.6+t), l=exp(-pow(x/wd,2.)), hz=exp(-abs(x)*mix(5.2,3.6,f)), len=.55+.45*n(vec2(q.x*1.3+t*1.5,3.)), dim=mix(.42,1.,smoothstep(500.,1000.,R.x));
+  c+=dim*(vec3(1.,.66,.16)*hz*.34*len*(.65+.6*s)+vec3(1.,.86,.52)*l*mix(1.1,.42,f)*len); float y=q.y-.36-.02*sin(t+q.x); return c+vec3(.62,.72,.86)*exp(-pow(y/mix(.008,.06,f),2.))*.22*len*dim+vec3(.36,.42,.52)*exp(-abs(y)*8.)*.12; }
+void main(){ vec2 p=vec2(gl_FragCoord.x,R.y*D-gl_FragCoord.y)/D, off=vec2(0), L=normalize(vec2(-.55,-.84)); float fr=0.,ta=0.,sh=1.,split=0.,cov=0.; vec3 pre=vec3(0),add=vec3(0);
+ for(int i=0;i<N;i++){ vec4 b=B[i],k=K[i]; vec2 q=p-b.xy; float d=box(q,b.zw,k.x); if(d>110.) continue; int m=int(k.y+.5); bool raised=m!=1;
+  if(raised){ bool wide=min(b.z,b.w)>40.; float size=wide?24.:11., e=box(q-vec2(0,size*.55),b.zw,k.x); sh*=1.-.62*(wide?1.-cov:1.)*exp(-max(e,0.)/size)*smoothstep(-.6,.6,d)*smoothstep(110.,50.,d); }
+  float a=smoothstep(.65,-.65,d); if(a<=0.) continue; if(m==0){ sh=mix(sh,1.,a); cov=max(cov,a); }
+  vec2 g=normalize(vec2(box(q+vec2(.6,0),b.zw,k.x)-box(q-vec2(.6,0),b.zw,k.x),box(q+vec2(0,.6),b.zw,k.x)-box(q-vec2(0,.6),b.zw,k.x))+1e-5); float bv=k.w,e=clamp(-d/bv,0.,1.),s=pow(1.-e,2.6),lit=dot(g,L),rim=smoothstep(2.1,.5,-d),ff; add*=1.-a*.82; vec4 c;
+  if(m==1){ off+=g*s*bv*.35*a; c=vec4(0.,0.,0.,.5); ff=.3; add+=a*rim*vec3(1.,.85,.6)*(.14*max(-lit,0.)+.16*k.z); pre*=1.-a*rim*.12; sh*=1.-a*s*max(lit,0.)*.5; }
+  else { off-=g*s*bv*(m==0?1.75:1.2)*a; split=max(split,s*a); float v=clamp(q.y/b.w*.5+.5,0.,1.);
+   c=m==2?vec4(mix(vec3(1.,.86,.47),vec3(.955,.69,.12),v),.95):m==4?vec4(mix(vec3(1.,.67,.65),vec3(.93,.38,.38),v),.95):m==3?vec4(.95,.9,.8,.07):vec4(.055,.05,.047,.6);
+   c.rgb+=k.z*.05; c.a=min(1.,c.a+k.z*.06); ff=m==0?.95:.6; float up=pow(max(lit,0.),1.5),dn=pow(max(-lit,0.),2.5),pw=m==2||m==4?.465:.62; vec3 lc=vec3(1.,.9,.7);
+   add+=a*lc*(rim*(.1+up*pw+dn*pw*.6)+s*s*(up*.2+dn*.09)*.55); add+=a*lc*(rim*.55+.035)*exp(-length(M-p)/170.); }
+  fr=mix(fr,ff,a); pre=mix(pre,c.rgb,a*c.a); ta=1.-(1.-ta)*(1.-a*c.a); }
+ float w=split*.2; vec3 c=w>.004?vec3(scene(p+off*(1.-w),fr).r,scene(p+off,fr).g,scene(p+off*(1.+w),fr).b):scene(p+off,fr);
+ c=(c*(1.-ta)+pre)*sh+add; o=vec4(c+(h(gl_FragCoord.xy+fract(T))-.5)*.018,1.); }`;
+/** Starts the glass on a canvas behind the page. Returns a function that stops it. Without WebGL the plain boxes in style.css show instead. */
+export function glass(canvas) {
+  const root = document.documentElement, g = matchMedia('(prefers-reduced-transparency: reduce)').matches ? null : canvas.getContext('webgl2', { antialias: false, alpha: false }); if (!g) return () => {}; const pr = g.createProgram();
+  for (const [k, s] of [[g.VERTEX_SHADER, '#version 300 es\nvoid main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(p*2.-1.,0.,1.); }'], [g.FRAGMENT_SHADER, FS]]) { const x = g.createShader(k); g.shaderSource(x, s); g.compileShader(x); g.attachShader(pr, x); } g.linkProgram(pr); if (!g.getProgramParameter(pr, g.LINK_STATUS)) { console.warn('ZUNE glass is off: ' + g.getProgramInfoLog(pr)); return () => {}; } g.useProgram(pr); root.classList.add('glass');
+  const U = Object.fromEntries(['R', 'M', 'D', 'T', 'N', 'B', 'K'].map((x) => [x, g.getUniformLocation(pr, x)])), still = matchMedia('(prefers-reduced-motion: reduce)').matches, hover = matchMedia('(hover: hover)').matches, BB = new Float32Array(MAX * 4), KK = new Float32Array(MAX * 4), warm = new WeakMap();
+  let W = 0, H = 0, D = 1, id = 0, t = 30, last = 0, drawn = 0, busy = 0, els = [], mx = -999, my = -999, dead = false, stale = true, want = scrollY, put = scrollY, over = null; const wake = () => { busy = performance.now() + 900; if (still && !id) id = requestAnimationFrame(draw); };
+  const find = () => { stale = false; const kind = new Map(); for (const [k, b, s] of PART) for (const e of document.querySelectorAll(s)) if (!e.closest('dialog, .messages, .launchbar')) kind.set(e, [k, b]); els = [...kind].sort(([a], [b]) => (a.compareDocumentPosition(b) & 4 ? -1 : 1)).map(([e, [k, b]]) => ({ e, k, b: Object.entries(EDGE).find(([c]) => e.classList.contains(c))?.[1] ?? b, r: parseFloat(getComputedStyle(e).borderTopLeftRadius) || 0 })); };
+  const size = () => { W = canvas.clientWidth || root.clientWidth; H = canvas.clientHeight || innerHeight; D = Math.min(devicePixelRatio || 1, 1.5); canvas.width = Math.round(W * D); canvas.height = Math.round(H * D); g.viewport(0, 0, canvas.width, canvas.height); stale = true; wake(); };
+  // Full speed while something moves, half speed while only the light drifts.
+  function draw(now) { id = 0; if (dead) return; if (!still) id = requestAnimationFrame(draw); const dt = Math.min(now - last || 16, 60); last = now; if (!still) t += dt / 1000; if (Math.abs(want - scrollY) > 0.6) { scrollTo({ top: scrollY + (want - scrollY) * (1 - Math.exp(-dt / 70)), behavior: 'instant' }); put = scrollY; wake(); } if (now > busy && now - drawn < 30) return; drawn = now; if (stale) find(); let n = 0;
+    for (const { e, k, b, r } of els) { if (n >= MAX) break; const q = e.getBoundingClientRect(); if (!q.width || q.bottom < -70 || q.top > H + 70) continue; const s = Math.min(q.width, q.height) / 2, v = warm.get(e) ?? 0, to = (over && e.contains(over) && e.matches('a, button, label')) || (k === 1 && e.contains(document.activeElement)) ? 1 : 0, x = v + (to - v) * 0.18; warm.set(e, x); BB.set([q.left + q.width / 2, q.top + q.height / 2, q.width / 2, q.height / 2], n * 4); KK.set([Math.min(s, r), k, x, Math.min(s, b)], n * 4); n++; }
+    g.uniform2f(U.R, W, H); g.uniform2f(U.M, mx, my); g.uniform1f(U.D, D); g.uniform1f(U.T, t); g.uniform1i(U.N, n); g.uniform4fv(U.B, BB); g.uniform4fv(U.K, KK); g.drawArrays(g.TRIANGLES, 0, 3); }
+  // Scrolling is stepped here, so the glass and the words on it move in the same frame.
+  const wheel = (e) => { if (still || e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY) || document.querySelector('dialog[open]')) return; for (let x = e.target; x && x !== document.body; x = x.parentElement) if (x.scrollHeight > x.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(x).overflowY)) return; e.preventDefault(); want = Math.max(0, Math.min(root.scrollHeight - H, want + e.deltaY * (e.deltaMode ? 30 : 1))); wake(); };
+  const settle = () => requestAnimationFrame(() => { want = scrollY; }), all = [[window, 'resize', size], [window, 'wheel', wheel, { passive: false }], [window, 'pointermove', (e) => { mx = hover ? e.clientX : -999; my = e.clientY; over = hover && e.target instanceof Node ? e.target : null; wake(); }], [window, 'scroll', () => { if (Math.abs(put - scrollY) > 1) want = put = scrollY; /* a link, a key or the scrollbar moved the page, not us */ wake(); }], [window, 'keydown', settle], [window, 'pointerdown', settle], [window, 'popstate', settle], [canvas, 'webglcontextlost', () => { dead = true; root.classList.remove('glass'); }]];
+  const watch = new MutationObserver(() => { stale = true; wake(); }); watch.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'aria-pressed', 'aria-current', 'disabled', 'open'] }); const fit = new ResizeObserver(() => { if (canvas.clientWidth !== W || canvas.clientHeight !== H) size(); else { stale = true; wake(); } }); fit.observe(canvas); fit.observe(document.body); /* a scrollbar appearing changes the width without a resize event */ for (const [x, ...a] of all) x.addEventListener(...a); size(); if (!still) id = requestAnimationFrame(draw);
+  return () => { dead = true; cancelAnimationFrame(id); watch.disconnect(); fit.disconnect(); root.classList.remove('glass'); for (const [x, ...a] of all) x.removeEventListener(...a); };
+}

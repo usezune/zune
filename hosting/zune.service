@@ -1,0 +1,24 @@
+# ZUNE's server, on its own machine: /etc/systemd/system/zune.service
+[Unit]
+After=network-online.target
+Wants=network-online.target
+[Service]
+User=zune
+WorkingDirectory=/opt/zune
+EnvironmentFile=/etc/zune/server.env
+LoadCredential=keypass:/etc/zune/keypass
+Environment=ZUNE_KEY_PASS_FILE=%d/keypass
+ExecStart=/usr/bin/node --disable-warning=ExperimentalWarning server.mjs
+Restart=always
+RestartSec=5
+StateDirectory=zune
+StateDirectoryMode=0700
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=-/mnt/backup/zune
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+[Install]
+WantedBy=multi-user.target
