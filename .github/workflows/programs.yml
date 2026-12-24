@@ -19,7 +19,7 @@ jobs:
       - name: Install solana-verify
         run: cargo install solana-verify --locked --version 0.6.2
       - name: Build
-        run: solana-verify build program --library-name ${{ matrix.library }} --arch v3
+        run: solana-verify build "$PWD/program" --library-name ${{ matrix.library }} --arch v3
       - name: Hash
         run: |
           f=$(find program/target/deploy -name "${{ matrix.library }}.so" | head -1); test -n "$f"
