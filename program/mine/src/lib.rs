@@ -7,6 +7,9 @@
 #[path = "../../src/state.rs"]
 #[allow(dead_code)]
 mod state;
+#[macro_use]
+#[path = "../../src/contact.rs"]
+mod contact;
 use pinocchio::{cpi::{Seed, Signer}, error::ProgramError, sysvars::{clock::Clock, rent::Rent, Sysvar}, AccountView, Address, ProgramResult};
 use pinocchio_system::instructions::{Allocate, Assign, CreateAccount, Transfer as SolTransfer};
 use pinocchio_token::instructions::{InitializeAccount3, Transfer};
@@ -17,6 +20,7 @@ mod start { pinocchio::program_entrypoint!(super::process, 10); pinocchio::defau
 
 const ROUND: i64 = 60; const KEEP: u32 = 600; const TARGET: u32 = 150; const FEE: u64 = 10_000; const ROUNDS_LEN: usize = 32 + KEEP as usize * 16;
 const SLOTS: Address = Address::from_str_const("SysvarS1otHashes111111111111111111111111111");
+contact!("ZUNE mine");
 #[repr(u32)]
 pub enum E { Signer = 1, Account, Coin, TooEarly, Proof, Difficulty, Nonce, Nothing }
 impl From<E> for ProgramError { fn from(e: E) -> Self { ProgramError::Custom(e as u32) } }

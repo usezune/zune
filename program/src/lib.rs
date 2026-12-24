@@ -11,12 +11,16 @@
 #![no_std]
 mod state;
 mod zero;
+#[macro_use]
+mod contact;
 use pinocchio::{cpi::{Seed, Signer}, error::ProgramError, sysvars::{clock::Clock, rent::Rent, Sysvar}, AccountView, Address, ProgramResult};
 use pinocchio_system::instructions::{Allocate, Assign, CreateAccount, Transfer as SolTransfer};
 use pinocchio_token::{instructions::{InitializeAccount3, Transfer}};
 use state::*;
 #[cfg(any(target_os = "solana", target_arch = "bpf"))]
 mod start { pinocchio::program_entrypoint!(super::process, 16); pinocchio::default_allocator!(); pinocchio::nostd_panic_handler!(); }
+
+contact!("ZUNE bridge");
 
 pub const DELAY: i64 = 48 * 3600; const DAY: i64 = 86_400; const MAX_SUPPLY: u64 = 1_000_000_000_000_000; const MAX_FEE: u64 = 100_000_000;
 const LOADER: Address = Address::from_str_const("BPFLoaderUpgradeab1e11111111111111111111111");

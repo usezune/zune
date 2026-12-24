@@ -1,0 +1,28 @@
+# Builds both Solana programs the way verify.osec.io does, so anyone gets the same bytes. The files it makes are the ones that go on Solana.
+name: Reproducible programs
+on:
+  workflow_dispatch:
+  push:
+    paths: ['program/**', '.github/workflows/programs.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      matrix:
+        library: [zune_bridge, zune_mine]
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: Install solana-verify
+        run: cargo install solana-verify --locked --version 0.6.2
+      - name: Build
+        run: solana-verify build program --library-name ${{ matrix.library }} --arch v3
+      - name: Hash
+        run: |
+          f=$(find program/target/deploy -name "${{ matrix.library }}.so" | head -1); test -n "$f"
+          mkdir out && cp "$f" out/ && solana-verify get-executable-hash "out/${{ matrix.library }}.so" | tee out/${{ matrix.library }}.hash; sha256sum out/*.so; od -An -tx1 -j48 -N4 "$f"
+      - uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.library }}", path: out/ }

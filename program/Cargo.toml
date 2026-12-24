@@ -11,6 +11,8 @@ pinocchio-system = "=0.7.1"
 solana-define-syscall = "=5.4.0"
 [workspace]
 members = ["mine"]
+[workspace.metadata.cli]
+solana = "4.4.2"
 [profile.release]
 overflow-checks = true
 lto = "fat"

@@ -90,8 +90,11 @@ Every script says what it will do and needs `--yes` to do it. Rehearse on Solana
 2. **Keys.** Run `node server.mjs keys > server-keys.json` on the first and `node cosigner.mjs keys > co-keys.json` on the second. On an offline computer run `node scripts/backup-key.mjs offline.json`. Only the public parts are shared.
 3. **Public facts.** `node scripts/deploy.mjs shared server-keys.json co-keys.json <backup public key> shared.json`, then copy `shared.json` to both machines.
 4. **Programs.** `npm run build:program`, then `node scripts/deploy.mjs programs` with `ZUNE_KEYPAIR` (pays) and `ZUNE_PROGRAM_KEYS` (a folder to keep). An upload that stops can be run again.
+   For the "verified" badge, install the files made by `.github/workflows/programs.yml`, not a local build: that is the official reproducible build (Agave 4.4.2 image, format 3). Then, while the installing wallet still owns the programs and before the handover: `solana-verify verify-from-repo --program-id <address> --mount-path program --library-name zune_bridge --arch v3 --commit-hash <commit> https://github.com/usezune/zune`, `solana-verify remote submit-job --program-id <address> --uploader <installing wallet>`, and the same for `zune_mine`. `node scripts/idl.mjs <bridge> <mine>` writes the IDLs; `npx @solana-program/program-metadata write idl <address> idl/zune_bridge.json` publishes one. The security contact is inside both programs (`program/src/contact.rs`).
 5. **Settings.** `node scripts/admin.mjs init settings.json`. Use a multisig as `admin`.
 6. **Handover.** `node scripts/deploy.mjs handover <multisig>`. Until then one wallet can replace the programs and skip the 48-hour wait. Give the multisig its own delay of at least 48 hours.
+   To keep one ordinary wallet in charge instead, set `ZUNE_ONE_WALLET=<that address>` on the main machine. The check then warns instead of failing, and the homepage and docs tell visitors that the team runs both machines and can update the programs without waiting.
+   `ZUNE_ONLY=<wallet>,<wallet>` keeps ZUNE closed to everyone else while it is tried with real money. Coins link to `ZUNE_PUBLIC_URL` forever, so that address has to keep working.
 7. **Check.** `node scripts/preflight.mjs` must show nothing to fix. `node scripts/deploy.mjs verify` lets anyone compare the live code with a build.
 
 **Watching it:** `GET /api/health` answers 503 when the background work stops; point an uptime checker at it. `ZUNE_ALERT_URL` (Discord, Slack or any webhook) gets each problem once, and once more when it is solved.
@@ -107,7 +110,7 @@ Every script says what it will do and needs `--yes` to do it. Rehearse on Solana
 3. Make `shared.json` as in step 3 above and set its text as `ZUNE_SHARED_JSON` on both, with the other settings listed at the top of each file. They restart and begin.
 4. `fly ssh console -C "node hosting/fly/start.mjs check"` runs the checks. Copy each machine's locked `keys.json` somewhere safe; the disks also keep 14 days of snapshots.
 
-`test/fly.test.mjs` runs both machines this way and crashes each one while coins cross. Not tried yet: building the image, the `.toml` files, and rented Zcash and Solana connections.
+`test/fly.test.mjs` runs both machines this way and crashes each one while coins cross. On 24 December 2026 both machines were built and started on Fly from these files, made their keys, kept them across restarts, and the main one could reach the second. Not tried yet: running for real there, and rented Zcash and Solana connections.
 
 ZUNE asks the chains only when something changed. With three coins nobody trades, that is about 0.5 million Solana and 0.4 million Zcash requests a month at `ZUNE_TICK=10000`. Trades and visitors add Solana requests. The first start also reads every Zcash block since rune names began, once on each machine.
 
@@ -131,7 +134,7 @@ Co-signer: `ZUNE_COSIGNER_DATA`, `ZUNE_COSIGNER_PORT`, `ZUNE_COSIGNER_HOST`, and
 - Zero mode moves runes in and out with two keys, not with a Zcash light client on Solana.
 - A mined round's share must be counted within 600 rounds. ZUNE does this for everyone; if ZUNE is gone, anyone can.
 - NEAR Intents sees both ends of a swap, so a private launch is not hidden from it.
-- On 23 December 2026 the bridge tests (launch, payout, return, refund, cheating attempts, date renewal) and the lost-key rescue passed on a real Zcash node, Zebra 8.0.1, running a private chain with the NU8 rules. Zcash's public test network comes next. To repeat it: run Zebra on Regtest with every upgrade at block 1, mine to the address `minerAddress()` gives in `test/lib/node-chain.mjs`, then `ZUNE_TEST_NODE=http://127.0.0.1:18345 node --test test/engine.test.mjs test/node.test.mjs`.
+- On 24 December 2026 these passed on a real Zcash node, Zebra 8.0.1, running a private chain with the NU8 rules: the whole app, Zero mode, mined coins, the two Fly machines crashing mid-bridge, every bridge test and the lost-key rescue. The public Zcash networks, with other people's nodes and real waiting times, have not been tried; syncing the public test network needs well over 50 GB. To repeat it: run Zebra on Regtest with every upgrade at block 1, mine to the address `minerAddress()` gives in `test/lib/node-chain.mjs`, then `ZUNE_TEST_NODE=http://127.0.0.1:18345 node --test --test-concurrency=1` with `test/full.test.mjs`, `api-zero`, `api-mined`, `fly`, `engine` and `node`.
 - The Zcash node needs its address index on. Public Solana endpoints are too slow for holder payouts.
 - One payout is on its way per coin at a time, roughly one per Zcash block. Zcash makes a block every 25 seconds since NU7; ZUNE waits for 30 of them, about 12 minutes, before it counts anything there as final.
 - A shared maker fee passes through ZUNE's fee wallet before it is paid out.

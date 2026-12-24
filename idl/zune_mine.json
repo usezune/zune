@@ -1,0 +1,425 @@
+{
+  "address": "28dTFEYQgiNHbxMck8bLptFzqaBK1nzGnNDKuhEunjwu",
+  "metadata": {
+    "name": "zune_mine",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Coins that can only be found by mining."
+  },
+  "instructions": [
+    {
+      "name": "open",
+      "docs": [
+        "Open a mine and fill it. The coin’s supply must be fixed."
+      ],
+      "discriminator": [
+        0
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "mine",
+          "writable": true
+        },
+        {
+          "name": "rounds",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "source",
+          "writable": true
+        },
+        {
+          "name": "fee_receiver"
+        },
+        {
+          "name": "slot_hashes",
+          "address": "SysvarS1otHashes111111111111111111111111111"
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "total",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "join",
+      "docs": [
+        "A key that can only mine, and the wallet its coins go to."
+      ],
+      "discriminator": [
+        1
+      ],
+      "accounts": [
+        {
+          "name": "key",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "mine"
+        },
+        {
+          "name": "miner",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "owner",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "result",
+      "docs": [
+        "Bring a mining result."
+      ],
+      "discriminator": [
+        2
+      ],
+      "accounts": [
+        {
+          "name": "key",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "mine",
+          "writable": true
+        },
+        {
+          "name": "rounds"
+        },
+        {
+          "name": "miner",
+          "writable": true
+        },
+        {
+          "name": "fee_receiver",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "nonce",
+          "type": "u64"
+        },
+        {
+          "name": "difficulty",
+          "type": "u64"
+        },
+        {
+          "name": "solution",
+          "type": {
+            "array": [
+              "u8",
+              68
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "tick",
+      "docs": [
+        "Anyone: end a round after its minute."
+      ],
+      "discriminator": [
+        3
+      ],
+      "accounts": [
+        {
+          "name": "mine",
+          "writable": true
+        },
+        {
+          "name": "rounds",
+          "writable": true
+        },
+        {
+          "name": "slot_hashes",
+          "address": "SysvarS1otHashes111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "settle",
+      "docs": [
+        "Anyone: count a finished round."
+      ],
+      "discriminator": [
+        4
+      ],
+      "accounts": [
+        {
+          "name": "mine"
+        },
+        {
+          "name": "rounds"
+        },
+        {
+          "name": "miner",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "claim",
+      "docs": [
+        "Anyone: pay a miner’s coins to its wallet."
+      ],
+      "discriminator": [
+        5
+      ],
+      "accounts": [
+        {
+          "name": "mine"
+        },
+        {
+          "name": "rounds"
+        },
+        {
+          "name": "miner",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "to",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "leave",
+      "docs": [
+        "Done mining: the key gets its rent back."
+      ],
+      "discriminator": [
+        6
+      ],
+      "accounts": [
+        {
+          "name": "key",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "miner",
+          "writable": true
+        }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Mine",
+      "discriminator": [
+        1
+      ]
+    },
+    {
+      "name": "Miner",
+      "discriminator": [
+        2
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 1,
+      "name": "signer",
+      "msg": "A needed signature is missing"
+    },
+    {
+      "code": 2,
+      "name": "account",
+      "msg": "Wrong account"
+    },
+    {
+      "code": 3,
+      "name": "coin",
+      "msg": "Not a coin this mine accepts"
+    },
+    {
+      "code": 4,
+      "name": "too_early",
+      "msg": "Too early"
+    },
+    {
+      "code": 5,
+      "name": "proof",
+      "msg": "The mining result is wrong"
+    },
+    {
+      "code": 6,
+      "name": "difficulty",
+      "msg": "Too easy"
+    },
+    {
+      "code": 7,
+      "name": "nonce",
+      "msg": "Already used"
+    },
+    {
+      "code": 8,
+      "name": "nothing",
+      "msg": "Nothing to do"
+    }
+  ],
+  "types": [
+    {
+      "name": "Mine",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "vault_bump",
+            "type": "u8"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "fee_receiver",
+            "type": "pubkey"
+          },
+          {
+            "name": "total",
+            "type": "u64"
+          },
+          {
+            "name": "left",
+            "type": "u64"
+          },
+          {
+            "name": "seq",
+            "type": "u32"
+          },
+          {
+            "name": "start",
+            "type": "i64"
+          },
+          {
+            "name": "challenge",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "difficulty",
+            "type": "u64"
+          },
+          {
+            "name": "results",
+            "type": "u32"
+          },
+          {
+            "name": "work",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Miner",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "key",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "seq",
+            "type": "u32"
+          },
+          {
+            "name": "challenge",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "nonce",
+            "type": "u64"
+          },
+          {
+            "name": "work",
+            "type": "u64"
+          },
+          {
+            "name": "claimable",
+            "type": "u64"
+          },
+          {
+            "name": "total",
+            "type": "u64"
+          }
+        ]
+      }
+    }
+  ]
+}

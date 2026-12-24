@@ -13,5 +13,5 @@ COPY hosting/fly/start.mjs hosting/fly/
 COPY program/target/sbpf-solana-solana/release/*.so program/target/sbpf-solana-solana/release/
 ENV NODE_ENV=production
 EXPOSE 4747
-ENTRYPOINT ["tini", "--"]
+ENTRYPOINT ["tini", "-s", "--"]
 CMD ["node", "--disable-warning=ExperimentalWarning", "hosting/fly/start.mjs"]

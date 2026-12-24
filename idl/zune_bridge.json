@@ -1,0 +1,1714 @@
+{
+  "address": "GTq6roH5kNof37AC3rei3GLaxWwLEcut31Qvs5YoR39d",
+  "metadata": {
+    "name": "zune_bridge",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Locks a coin on Solana while its rune is out on Zcash. Zero mode trades the rune itself."
+  },
+  "instructions": [
+    {
+      "name": "init",
+      "docs": [
+        "First settings. Only whoever may upgrade the program."
+      ],
+      "discriminator": [
+        0
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true
+        },
+        {
+          "name": "program_data"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "admin",
+          "type": "pubkey"
+        },
+        {
+          "name": "guardian",
+          "type": "pubkey"
+        },
+        {
+          "name": "server",
+          "type": "pubkey"
+        },
+        {
+          "name": "cosigner",
+          "type": "pubkey"
+        },
+        {
+          "name": "fee_receiver",
+          "type": "pubkey"
+        },
+        {
+          "name": "fee",
+          "type": "u64"
+        },
+        {
+          "name": "timeout",
+          "type": "i64"
+        }
+      ]
+    },
+    {
+      "name": "register",
+      "docs": [
+        "Add a coin. Nothing moves until both keys link it."
+      ],
+      "discriminator": [
+        1
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "coin",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "min",
+          "type": "u64"
+        },
+        {
+          "name": "cap",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "link",
+      "docs": [
+        "Tie a coin to its finished rune, once. Both keys."
+      ],
+      "discriminator": [
+        2
+      ],
+      "accounts": [
+        {
+          "name": "server",
+          "signer": true
+        },
+        {
+          "name": "cosigner",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "coin",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "rune_block",
+          "type": "u64"
+        },
+        {
+          "name": "rune_tx",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "name": "lock",
+      "docs": [
+        "Holder locks coins and asks for the rune on Zcash."
+      ],
+      "discriminator": [
+        3
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "coin",
+          "writable": true
+        },
+        {
+          "name": "user_token",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "request",
+          "writable": true
+        },
+        {
+          "name": "fee_receiver",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "id",
+          "type": "u64"
+        },
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "zcash",
+          "type": {
+            "array": [
+              "u8",
+              20
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "approve",
+      "docs": [
+        "This exact Zcash transaction pays the request. Both keys."
+      ],
+      "discriminator": [
+        4
+      ],
+      "accounts": [
+        {
+          "name": "server",
+          "signer": true
+        },
+        {
+          "name": "cosigner",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "coin",
+          "writable": true
+        },
+        {
+          "name": "request",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "txid",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "expiry",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "name": "sent",
+      "docs": [
+        "The payout is final on Zcash. Both keys."
+      ],
+      "discriminator": [
+        5
+      ],
+      "accounts": [
+        {
+          "name": "server",
+          "signer": true
+        },
+        {
+          "name": "cosigner",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "coin",
+          "writable": true
+        },
+        {
+          "name": "request",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "refund_late",
+      "docs": [
+        "Anyone: a request nobody approved in time goes back to its holder."
+      ],
+      "discriminator": [
+        6
+      ],
+      "accounts": [
+        {
+          "name": "coin",
+          "writable": true
+        },
+        {
+          "name": "request",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "user_token",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "refund_both",
+      "docs": [
+        "A payout that never landed goes back to its holder. Both keys."
+      ],
+      "discriminator": [
+        7
+      ],
+      "accounts": [
+        {
+          "name": "server",
+          "signer": true
+        },
+        {
+          "name": "cosigner",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "coin",
+          "writable": true
+        },
+        {
+          "name": "request",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "user_token",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "close_request",
+      "docs": [
+        "Holder closes a finished request and gets its rent back."
+      ],
+      "discriminator": [
+        8
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "request",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "release",
+      "docs": [
+        "A rune deposit is final on Zcash, unlock the coins. Each deposit once. Both keys."
+      ],
+      "discriminator": [
+        9
+      ],
+      "accounts": [
+        {
+          "name": "server",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "cosigner",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "coin",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "to",
+          "writable": true
+        },
+        {
+          "name": "receipt",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "txid",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "vout",
+          "type": "u32"
+        },
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "recipient",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "pause",
+      "docs": [
+        "Pause everything (guardian or admin) or start again (admin)."
+      ],
+      "discriminator": [
+        10
+      ],
+      "accounts": [
+        {
+          "name": "who",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "on",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "pause_coin",
+      "docs": [
+        "The same for one coin."
+      ],
+      "discriminator": [
+        11
+      ],
+      "accounts": [
+        {
+          "name": "who",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "coin",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "on",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "propose",
+      "docs": [
+        "Propose new settings. Public for 48 hours first."
+      ],
+      "discriminator": [
+        12
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "admin",
+          "type": "pubkey"
+        },
+        {
+          "name": "guardian",
+          "type": "pubkey"
+        },
+        {
+          "name": "server",
+          "type": "pubkey"
+        },
+        {
+          "name": "cosigner",
+          "type": "pubkey"
+        },
+        {
+          "name": "fee_receiver",
+          "type": "pubkey"
+        },
+        {
+          "name": "fee",
+          "type": "u64"
+        },
+        {
+          "name": "timeout",
+          "type": "i64"
+        }
+      ]
+    },
+    {
+      "name": "cancel",
+      "docs": [
+        "Drop the proposal. Admin or guardian."
+      ],
+      "discriminator": [
+        13
+      ],
+      "accounts": [
+        {
+          "name": "who",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "activate",
+      "docs": [
+        "Put a proposal in force after 48 hours. The new admin signs."
+      ],
+      "discriminator": [
+        14
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "limits",
+      "docs": [
+        "A coin’s limits. Lower at once, higher after 48 hours."
+      ],
+      "discriminator": [
+        15
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "coin",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "min",
+          "type": "u64"
+        },
+        {
+          "name": "cap",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "raise",
+      "docs": [
+        "Anyone: put a raised limit in force after 48 hours."
+      ],
+      "discriminator": [
+        16
+      ],
+      "accounts": [
+        {
+          "name": "coin",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "zero_open",
+      "docs": [
+        "Zero mode: open a pool with the whole supply in it."
+      ],
+      "discriminator": [
+        20
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "server",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "id",
+          "signer": true
+        },
+        {
+          "name": "coin",
+          "writable": true
+        },
+        {
+          "name": "pool",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "zec_mint"
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "min",
+          "type": "u64"
+        },
+        {
+          "name": "cap",
+          "type": "u64"
+        },
+        {
+          "name": "dear",
+          "type": "u8"
+        },
+        {
+          "name": "maker",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "zero_buy",
+      "docs": [
+        "Buy runes with ZEC."
+      ],
+      "discriminator": [
+        21
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "coin"
+        },
+        {
+          "name": "pool",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "user_zec",
+          "writable": true
+        },
+        {
+          "name": "balance",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "least",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "zero_sell",
+      "docs": [
+        "Sell runes for ZEC."
+      ],
+      "discriminator": [
+        22
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "coin"
+        },
+        {
+          "name": "pool",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "user_zec",
+          "writable": true
+        },
+        {
+          "name": "balance",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "least",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "zero_out",
+      "docs": [
+        "Take runes out to Zcash."
+      ],
+      "discriminator": [
+        23
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "coin",
+          "writable": true
+        },
+        {
+          "name": "balance",
+          "writable": true
+        },
+        {
+          "name": "request",
+          "writable": true
+        },
+        {
+          "name": "fee_receiver",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "id",
+          "type": "u64"
+        },
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "zcash",
+          "type": {
+            "array": [
+              "u8",
+              20
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "zero_refund_late",
+      "docs": [
+        "Anyone: a request nobody approved in time goes back into its balance."
+      ],
+      "discriminator": [
+        24
+      ],
+      "accounts": [
+        {
+          "name": "coin",
+          "writable": true
+        },
+        {
+          "name": "request",
+          "writable": true
+        },
+        {
+          "name": "balance",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "zero_refund_both",
+      "docs": [
+        "A payout that never landed goes back into its balance. Both keys."
+      ],
+      "discriminator": [
+        25
+      ],
+      "accounts": [
+        {
+          "name": "server",
+          "signer": true
+        },
+        {
+          "name": "cosigner",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "coin",
+          "writable": true
+        },
+        {
+          "name": "request",
+          "writable": true
+        },
+        {
+          "name": "balance",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "zero_release",
+      "docs": [
+        "Runes came back from Zcash. Both keys."
+      ],
+      "discriminator": [
+        26
+      ],
+      "accounts": [
+        {
+          "name": "server",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "cosigner",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "coin",
+          "writable": true
+        },
+        {
+          "name": "balance",
+          "writable": true
+        },
+        {
+          "name": "receipt",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "txid",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "vout",
+          "type": "u32"
+        },
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "kind",
+          "type": "u8"
+        },
+        {
+          "name": "owner",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "zero_fees",
+      "docs": [
+        "Anyone: pay the collected fees to the maker (0) or to ZUNE (1)."
+      ],
+      "discriminator": [
+        27
+      ],
+      "accounts": [
+        {
+          "name": "config"
+        },
+        {
+          "name": "coin"
+        },
+        {
+          "name": "pool",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "to",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "who",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "open_purse",
+      "docs": [
+        "Anyone: open the purse of a Zcash wallet."
+      ],
+      "discriminator": [
+        28
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "purse",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "owner",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "order",
+      "docs": [
+        "Anyone brings an order signed by a Zcash wallet. It works once."
+      ],
+      "discriminator": [
+        29
+      ],
+      "accounts": [
+        {
+          "name": "relay",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "coin",
+          "writable": true
+        },
+        {
+          "name": "pool",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "purse",
+          "writable": true
+        },
+        {
+          "name": "purse_zec",
+          "writable": true
+        },
+        {
+          "name": "balance",
+          "writable": true
+        },
+        {
+          "name": "request"
+        },
+        {
+          "name": "to"
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "recid",
+          "type": "u8"
+        },
+        {
+          "name": "signature",
+          "type": {
+            "array": [
+              "u8",
+              64
+            ]
+          }
+        },
+        {
+          "name": "action",
+          "type": "u8"
+        },
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "least",
+          "type": "u64"
+        },
+        {
+          "name": "to",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "nonce",
+          "type": "u64"
+        },
+        {
+          "name": "until",
+          "type": "i64"
+        }
+      ]
+    },
+    {
+      "name": "close_zcash_request",
+      "docs": [
+        "The server closes a Zcash wallet’s finished request."
+      ],
+      "discriminator": [
+        30
+      ],
+      "accounts": [
+        {
+          "name": "server",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "request",
+          "writable": true
+        }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Config",
+      "discriminator": [
+        1
+      ]
+    },
+    {
+      "name": "Coin",
+      "discriminator": [
+        2
+      ]
+    },
+    {
+      "name": "Request",
+      "discriminator": [
+        3
+      ]
+    },
+    {
+      "name": "Receipt",
+      "discriminator": [
+        4
+      ]
+    },
+    {
+      "name": "Pool",
+      "discriminator": [
+        5
+      ]
+    },
+    {
+      "name": "Balance",
+      "discriminator": [
+        6
+      ]
+    },
+    {
+      "name": "Purse",
+      "discriminator": [
+        7
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 1,
+      "name": "signer",
+      "msg": "A needed signature is missing"
+    },
+    {
+      "code": 2,
+      "name": "account",
+      "msg": "Wrong account"
+    },
+    {
+      "code": 3,
+      "name": "paused",
+      "msg": "Paused"
+    },
+    {
+      "code": 4,
+      "name": "not_linked",
+      "msg": "The coin has no finished rune yet"
+    },
+    {
+      "code": 5,
+      "name": "already_linked",
+      "msg": "Already linked"
+    },
+    {
+      "code": 6,
+      "name": "amount",
+      "msg": "Amount out of range"
+    },
+    {
+      "code": 7,
+      "name": "limit",
+      "msg": "Daily limit reached"
+    },
+    {
+      "code": 8,
+      "name": "status",
+      "msg": "The request is in another state"
+    },
+    {
+      "code": 9,
+      "name": "too_early",
+      "msg": "Too early"
+    },
+    {
+      "code": 10,
+      "name": "too_late",
+      "msg": "Too late"
+    },
+    {
+      "code": 11,
+      "name": "not_a_zune_coin",
+      "msg": "Not a fixed-supply coin ZUNE accepts"
+    },
+    {
+      "code": 12,
+      "name": "setting",
+      "msg": "Setting not allowed"
+    },
+    {
+      "code": 13,
+      "name": "nothing_proposed",
+      "msg": "Nothing is proposed"
+    },
+    {
+      "code": 14,
+      "name": "address",
+      "msg": "Bad Zcash address"
+    },
+    {
+      "code": 15,
+      "name": "price",
+      "msg": "The price moved too far"
+    },
+    {
+      "code": 16,
+      "name": "order",
+      "msg": "The signed order is not valid"
+    }
+  ],
+  "types": [
+    {
+      "name": "Config",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "paused",
+            "type": "u8"
+          },
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "guardian",
+            "type": "pubkey"
+          },
+          {
+            "name": "server",
+            "type": "pubkey"
+          },
+          {
+            "name": "cosigner",
+            "type": "pubkey"
+          },
+          {
+            "name": "fee_receiver",
+            "type": "pubkey"
+          },
+          {
+            "name": "fee",
+            "type": "u64"
+          },
+          {
+            "name": "timeout",
+            "type": "i64"
+          },
+          {
+            "name": "proposed_at",
+            "type": "i64"
+          },
+          {
+            "name": "new_admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "new_guardian",
+            "type": "pubkey"
+          },
+          {
+            "name": "new_server",
+            "type": "pubkey"
+          },
+          {
+            "name": "new_cosigner",
+            "type": "pubkey"
+          },
+          {
+            "name": "new_fee_receiver",
+            "type": "pubkey"
+          },
+          {
+            "name": "new_fee",
+            "type": "u64"
+          },
+          {
+            "name": "new_timeout",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Coin",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "vault_bump",
+            "type": "u8"
+          },
+          {
+            "name": "linked",
+            "type": "u8"
+          },
+          {
+            "name": "paused",
+            "type": "u8"
+          },
+          {
+            "name": "kind",
+            "type": "u8"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "rune_block",
+            "type": "u64"
+          },
+          {
+            "name": "rune_tx",
+            "type": "u32"
+          },
+          {
+            "name": "min",
+            "type": "u64"
+          },
+          {
+            "name": "cap",
+            "type": "u64"
+          },
+          {
+            "name": "day",
+            "type": "i64"
+          },
+          {
+            "name": "out_today",
+            "type": "u64"
+          },
+          {
+            "name": "in_today",
+            "type": "u64"
+          },
+          {
+            "name": "seq",
+            "type": "u64"
+          },
+          {
+            "name": "locked",
+            "type": "u64"
+          },
+          {
+            "name": "paid",
+            "type": "u64"
+          },
+          {
+            "name": "refunded",
+            "type": "u64"
+          },
+          {
+            "name": "released",
+            "type": "u64"
+          },
+          {
+            "name": "new_cap",
+            "type": "u64"
+          },
+          {
+            "name": "new_cap_at",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Request",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "status",
+            "type": "u8"
+          },
+          {
+            "name": "kind",
+            "type": "u8"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "seq",
+            "type": "u64"
+          },
+          {
+            "name": "id",
+            "type": "u64"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "zcash",
+            "type": {
+              "array": [
+                "u8",
+                20
+              ]
+            }
+          },
+          {
+            "name": "at",
+            "type": "i64"
+          },
+          {
+            "name": "refund_at",
+            "type": "i64"
+          },
+          {
+            "name": "txid",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "expiry",
+            "type": "u32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Receipt",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "txid",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "vout",
+            "type": "u32"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "recipient",
+            "type": "pubkey"
+          },
+          {
+            "name": "at",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Pool",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "vault_bump",
+            "type": "u8"
+          },
+          {
+            "name": "id",
+            "type": "pubkey"
+          },
+          {
+            "name": "maker",
+            "type": "pubkey"
+          },
+          {
+            "name": "maker_bps",
+            "type": "u32"
+          },
+          {
+            "name": "zune_bps",
+            "type": "u32"
+          },
+          {
+            "name": "zec",
+            "type": "u64"
+          },
+          {
+            "name": "runes",
+            "type": "u64"
+          },
+          {
+            "name": "maker_fees",
+            "type": "u64"
+          },
+          {
+            "name": "zune_fees",
+            "type": "u64"
+          },
+          {
+            "name": "maker_total",
+            "type": "u64"
+          },
+          {
+            "name": "trades",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Balance",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "kind",
+            "type": "u8"
+          },
+          {
+            "name": "id",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "runes",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Purse",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "owner",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "nonce",
+            "type": "u64"
+          }
+        ]
+      }
+    }
+  ]
+}

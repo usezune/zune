@@ -19,7 +19,7 @@ primary_region = "lhr"
   ZUNE_PUBLIC_URL = "https://app.usezune.xyz"
   ZUNE_BEHIND_PROXY = "1"
   ZUNE_IP_HEADER = "fly-client-ip"
-  ZUNE_MACHINE_MB = "1024"
+  ZUNE_MACHINE_MB = "512"
   ZUNE_TICK = "10000"
 
 [mounts]
@@ -35,7 +35,7 @@ primary_region = "lhr"
   min_machines_running = 1
 
   [[http_service.checks]]
-    grace_period = "120s"
+    grace_period = "60s"
     interval = "30s"
     timeout = "10s"
     method = "GET"
@@ -46,4 +46,4 @@ primary_region = "lhr"
 
 [[vm]]
   size = "shared-cpu-1x"
-  memory = "1gb"
+  memory = "512mb"
