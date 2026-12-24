@@ -10,6 +10,8 @@ export class NodeChain {
   async branch() { return parseInt((await this.call('getblockchaininfo')).consensus.nextblock, 16); }
   async tx(txid) { let t; try { t = await this.call('getrawtransaction', txid, 1); } catch (e) { if (e.code === -5) return null; throw e; } if (!(t.height > 0)) return { raw: t.hex, height: null, index: null }; const b = await this.call('getblock', String(t.height), 1); const index = b.tx.indexOf(txid); if (index < 0) return { raw: t.hex, height: null, index: null }; return { raw: t.hex, height: t.height, index }; }
   async utxos(address) { return (await this.call('getaddressutxos', { addresses: [address] })).map((u) => ({ txid: u.txid, vout: u.outputIndex, value: BigInt(u.satoshis), height: u.height })); }
+  /** Everything waiting at many addresses, as one line of text per address. One question covers 200 of them. */
+  async prints(addresses) { const out = new Map(addresses.map((a) => [a, []])); for (let i = 0; i < addresses.length; i += 200) for (const u of await this.call('getaddressutxos', { addresses: addresses.slice(i, i + 200) })) { if (!out.has(u.address)) throw new Error('the Zcash node answered about another address'); out.get(u.address).push(`${u.txid}:${u.outputIndex}:${u.height}`); } return new Map([...out].map(([a, l]) => [a, l.sort().join()])); }
   async idAt(height, index) { return (await this.call('getblock', String(height), 1)).tx[index] ?? null; }
   /** Raw transactions of one block, in order. */
   async block(height) { const b = await this.call('getblock', String(height), 2); return Promise.all(b.tx.map(async (t) => (typeof t === 'string' ? { txid: t, raw: (await this.tx(t)).raw } : { txid: t.txid, raw: t.hex }))); }
@@ -21,6 +23,7 @@ export class SimChain {
   save() { if (!this.file) return; writeFileSync(this.file + '.tmp', JSON.stringify({ h: this.h, txs: [...this.txs], pool: this.pool, spent: [...this.spent] })); renameSync(this.file + '.tmp', this.file); }
   async height() { return this.h; } async branch() { return z.BRANCH; } async tx(id) { return this.txs.get(id) ?? null; }
   async utxos(address) { const want = z.hex(z.payTo(address)), out = []; for (const [txid, t] of this.txs) if (t.height) z.parse(t.raw).vout.forEach((o, vout) => { if (z.hex(o.script) === want && !this.spent.has(txid + ':' + vout)) out.push({ txid, vout, value: o.value, height: t.height }); }); return out; }
+  async prints(addresses) { const out = new Map(); for (const a of new Set(addresses)) out.set(a, (await this.utxos(a)).map((u) => `${u.txid}:${u.vout}:${u.height}`).sort().join()); return out; }
   async idAt(height, index) { for (const [id, t] of this.txs) if (t.height === height && t.index === index) return id; return null; }
   async block(height) { return [...this.txs].filter(([, t]) => t.height === height).sort((a, b) => a[1].index - b[1].index).map(([txid, t]) => ({ txid, raw: t.raw })); }
   faucet(address, value) { const tx = { branch: z.BRANCH, expiry: 0, vin: [{ txid: z.hex(crypto.getRandomValues(new Uint8Array(32))), vout: 0, script: new Uint8Array(1) }], vout: [{ value, script: z.payTo(address) }] }, id = z.txid(tx); this.txs.set(id, { raw: z.hex(z.serialize(tx)), height: null, index: null }); this.pool.push(id); this.save(); return id; }

@@ -3,7 +3,8 @@
 import w3 from '@solana/web3.js'; import * as spl from '@solana/spl-token'; import http from 'node:http'; import { timingSafeEqual, createHash } from 'node:crypto';
 import * as z from './zcash.mjs'; import * as v from './vault.mjs'; import { ata, tokenAccountIx } from './bridge.mjs'; export { ata, tokenAccountIx };
 const { PublicKey, Transaction } = w3; const no = (m) => { throw Object.assign(new Error(m), { refused: true }); };
-export const DEEP = 10, MAX_AT = 400 * 86400, WINDOW = 200;
+/** How many Zcash blocks count as final. Since the NU7 upgrade a block comes every 25 seconds, so 30 is about 12 minutes. The pretend Zcash can't undo blocks, so 10 is enough there. */
+export const DEEP = process.env.ZUNE_ZCASH_PRETEND === '1' ? 10 : 30, MAX_AT = 400 * 86400, WINDOW = 200;
 /** Both keys build a Solana transaction the same way, so their signatures fit together. */
 export const solanaTx = (ixs, server, blockhash) => { const t = new Transaction().add(...ixs); t.feePayer = new PublicKey(server); t.recentBlockhash = blockhash; return t; };
 

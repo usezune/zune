@@ -1,0 +1,12 @@
+*
+!package.json
+!package-lock.json
+!vendor
+!server.mjs
+!cosigner.mjs
+!src
+!public
+!scripts/front-door.mjs
+!scripts/preflight.mjs
+!hosting/fly/start.mjs
+!program/target/sbpf-solana-solana/release/*.so

@@ -1,0 +1,45 @@
+# The second key, in a DIFFERENT Fly account from the main machine.  fly deploy . --config hosting/fly/cosigner.toml --ha=false
+# Set with "fly secrets set": ZUNE_KEYPASS (its own, not the main machine's), ZUNE_SHARED_JSON, ZUNE_SOLANA_RPC and ZUNE_ZCASH_RPC (other companies than the main machine uses), ZUNE_COSIGNER_TOKEN
+app = "zune-second-key"
+primary_region = "fra"
+
+[build]
+  dockerfile = "Dockerfile"
+  ignorefile = "Dockerfile.dockerignore"
+
+[deploy]
+  strategy = "immediate"
+
+[env]
+  ZUNE_ROLE = "cosigner"
+  ZUNE_COSIGNER_DATA = "/data/zune"
+  ZUNE_ZCASH_NETWORK = "mainnet"
+  PORT = "4747"
+
+[mounts]
+  source = "zune_data"
+  destination = "/data"
+  snapshot_retention = 14
+
+[[services]]
+  internal_port = 4747
+  protocol = "tcp"
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[services.ports]]
+    port = 443
+    handlers = ["tls", "http"]
+
+  [[services.tcp_checks]]
+    grace_period = "60s"
+    interval = "30s"
+    timeout = "5s"
+
+[[restart]]
+  policy = "always"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

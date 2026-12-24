@@ -1,0 +1,49 @@
+# The main machine: the site and the first key.  fly deploy . --config hosting/fly/server.toml --ha=false
+# Set with "fly secrets set": ZUNE_KEYPASS, ZUNE_SHARED_JSON, ZUNE_SOLANA_RPC, ZUNE_ZCASH_RPC, ZUNE_COSIGNER_URL, ZUNE_COSIGNER_TOKEN, ZUNE_ALERT_URL, ZUNE_JUPITER_KEY
+# Real money stays off until ZUNE_ZCASH_SEND=yes and ZUNE_ALLOW_MAINNET=yes-with-real-money are set as well.
+app = "zune-main"
+primary_region = "lhr"
+
+[build]
+  dockerfile = "Dockerfile"
+  ignorefile = "Dockerfile.dockerignore"
+
+[deploy]
+  strategy = "immediate"
+
+[env]
+  ZUNE_ROLE = "server"
+  ZUNE_DATA = "/data/zune"
+  ZUNE_ZCASH_NETWORK = "mainnet"
+  ZUNE_HOME_URL = "https://usezune.xyz"
+  ZUNE_PUBLIC_URL = "https://app.usezune.xyz"
+  ZUNE_BEHIND_PROXY = "1"
+  ZUNE_IP_HEADER = "fly-client-ip"
+  ZUNE_MACHINE_MB = "1024"
+  ZUNE_TICK = "10000"
+
+[mounts]
+  source = "zune_data"
+  destination = "/data"
+  snapshot_retention = 14
+
+[http_service]
+  internal_port = 4747
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = "120s"
+    interval = "30s"
+    timeout = "10s"
+    method = "GET"
+    path = "/api/health"
+
+[[restart]]
+  policy = "always"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "1gb"

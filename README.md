@@ -100,6 +100,17 @@ Every script says what it will do and needs `--yes` to do it. Rehearse on Solana
 
 **Checking the Zcash side:** `node tools/zcash-check/cases.mjs > cases.json`, then in `tools/zcash-check` run `cargo run < cases.json`. It covers every kind of transaction ZUNE makes, and ones that must be refused.
 
+### On Fly.io, with rented connections
+`hosting/fly/` runs the two machines on Fly without a Zcash node of our own. Use two Fly accounts with different logins, and different companies for the connections of each machine.
+1. In each account make the app named in `server.toml` or `cosigner.toml` and a volume called `zune_data`, then set `ZUNE_KEYPASS` with `fly secrets set`: a different long password on each, kept somewhere safe as well.
+2. `fly deploy . --config hosting/fly/server.toml --ha=false`, and the same with `cosigner.toml` in the other account. There must only ever be one of each. The first start makes that machine's keys, prints the public halves in its log and waits.
+3. Make `shared.json` as in step 3 above and set its text as `ZUNE_SHARED_JSON` on both, with the other settings listed at the top of each file. They restart and begin.
+4. `fly ssh console -C "node hosting/fly/start.mjs check"` runs the checks. Copy each machine's locked `keys.json` somewhere safe; the disks also keep 14 days of snapshots.
+
+`test/fly.test.mjs` runs both machines this way and crashes each one while coins cross. Not tried yet: building the image, the `.toml` files, and rented Zcash and Solana connections.
+
+ZUNE asks the chains only when something changed. With three coins nobody trades, that is about 0.5 million Solana and 0.4 million Zcash requests a month at `ZUNE_TICK=10000`. Trades and visitors add Solana requests. The first start also reads every Zcash block since rune names began, once on each machine.
+
 ### The domain
 The hosting files expect `usezune.xyz` (homepage, docs) and `app.usezune.xyz` (app). At the domain's DNS page add three A records to the server's public IP: `@`, `www` and `app`, and remove any parking record on `@`. Caddy then gets the certificates itself. Coins link to `ZUNE_PUBLIC_URL` forever, so do not change it after the first real launch.
 
@@ -114,7 +125,7 @@ Co-signer: `ZUNE_COSIGNER_DATA`, `ZUNE_COSIGNER_PORT`, `ZUNE_COSIGNER_HOST`, and
 ## Known limits
 - Paying in SOL depends on Jupiter. Its free service allows few requests, so get a key before going public. In play mode a stand-in does the swap at a fixed price; `node scripts/check-jupiter.mjs` runs real Jupiter routes on the copied Solana while `npm run dev` is up. Routes through market makers that need live prices can't be run there.
 - The SOL and ZEC swap may move 0.5%, and what it does not use stays in the wallet as ZEC.
-- NEAR Intents can stop quoting. On 23 December 2026 it refused every pair we asked for, not only ZEC, without saying why. It may want a key (`ZUNE_SWAP_KEY`). The site then says so and starts nothing.
+- NEAR Intents can stop quoting. On 23 December 2026 it refused every pair we asked for, without saying why, and quoted again later that day. It may want a key (`ZUNE_SWAP_KEY`). The site then says so and starts nothing.
 - Swaps were tested against the real service for prices only, never with money. Nobody has checked that it really pays into a Zcash wallet's Zero balance.
 - Raydium's own graduation step can only be run by Raydium, so it was imitated in tests.
 - Zero mode moves runes in and out with two keys, not with a Zcash light client on Solana.
@@ -122,7 +133,7 @@ Co-signer: `ZUNE_COSIGNER_DATA`, `ZUNE_COSIGNER_PORT`, `ZUNE_COSIGNER_HOST`, and
 - NEAR Intents sees both ends of a swap, so a private launch is not hidden from it.
 - On 23 December 2026 the bridge tests (launch, payout, return, refund, cheating attempts, date renewal) and the lost-key rescue passed on a real Zcash node, Zebra 8.0.1, running a private chain with the NU8 rules. Zcash's public test network comes next. To repeat it: run Zebra on Regtest with every upgrade at block 1, mine to the address `minerAddress()` gives in `test/lib/node-chain.mjs`, then `ZUNE_TEST_NODE=http://127.0.0.1:18345 node --test test/engine.test.mjs test/node.test.mjs`.
 - The Zcash node needs its address index on. Public Solana endpoints are too slow for holder payouts.
-- One payout is on its way per coin at a time, roughly one per Zcash block.
+- One payout is on its way per coin at a time, roughly one per Zcash block. Zcash makes a block every 25 seconds since NU7; ZUNE waits for 30 of them, about 12 minutes, before it counts anything there as final.
 - A shared maker fee passes through ZUNE's fee wallet before it is paid out.
 - Holder payouts count wallets on Solana, not runes held on Zcash.
 - The guardian can cancel every proposed key change, so pick someone trusted.
